@@ -73,9 +73,22 @@ export function StockProvider({ children }) {
   function logout() { setUser(null); setUserRole(null); }
 
   async function addProduct(data) {
-    const nextCode = `PRD-${String(products.length + 1).padStart(4, "0")}`;
-    await addDoc(collection(db, "products"), { ...data, code: nextCode });
-  }
+  const maxCode = products.reduce((max, product) => {
+    const match = /^PRD-(\d+)$/.exec(product.code || "");
+
+    const number = match ? Number(match[1]) : 0;
+
+    return Math.max(max, number);
+  }, 0);
+
+  const nextCode = generateCode(maxCode + 1);
+
+  await addDoc(collection(db, "products"), {
+    ...data,
+    code: nextCode
+  });
+}
+
 
   async function updateProduct(id, data) {
     await updateDoc(doc(db, "products", id), data);
