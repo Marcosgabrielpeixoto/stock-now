@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStock } from "../context/StockContext";
 import Modal from "./Modal";
 import MovementModal from "./MovementModal";
+import { formatLocalDate } from "../utils/dateUtils";
 
 const CATEGORIES = ["Alimentos", "Bebidas", "Limpeza", "Higiene", "Escritório", "Outros"];
 const UNITS = ["un", "kg", "g", "L", "ml", "cx", "pct", "m"];
@@ -101,7 +102,7 @@ export default function Products() {
                 <td className="px-4 py-2.5 text-gray-700 dark:text-gray-300">{p.qty} {p.unit}</td>
                 <td className="px-4 py-2.5">
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs text-gray-400 dark:text-gray-500">{p.expiryDate ? new Date(p.expiryDate).toLocaleDateString("pt-BR") : "—"}</span>
+                    <span className="text-xs text-gray-400 dark:text-gray-500">{p.expiryDate ? formatLocalDate(p.expiryDate) : "—"}</span>
                     <ExpiryBadge product={p} />
                   </div>
                 </td>

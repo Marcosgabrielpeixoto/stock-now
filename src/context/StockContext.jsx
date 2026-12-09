@@ -4,6 +4,7 @@ import {
   doc, setDoc, query, orderBy
 } from "firebase/firestore";
 import { db } from "../firebase";
+import { getDaysUntilExpiry as calculateDaysUntilExpiry } from "../utils/dateUtils";
 
 const StockContext = createContext(null);
 
@@ -129,21 +130,20 @@ export function StockProvider({ children }) {
   }
 
   function getExpiryStatus(product) {
-    if (!product.expiryDate) return null;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const expiry = new Date(product.expiryDate); expiry.setHours(0, 0, 0, 0);
-    const diff = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-    if (diff < 0) return "expired";
-    if (diff <= 7) return "expiring";
-    return "valid";
-  }
+  const days = calculateDaysUntilExpiry(product.expiryDate);
+
+  if (days === null) return null;
+  if (days < 0) return "expired";
+  if (days <= 7) return "expiring";
+
+  return "valid";
+}
+
 
   function getDaysUntilExpiry(product) {
-    if (!product.expiryDate) return null;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const expiry = new Date(product.expiryDate); expiry.setHours(0, 0, 0, 0);
-    return Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-  }
+  return calculateDaysUntilExpiry(product.expiryDate);
+}
+
 
   return (
     <StockContext.Provider value={{

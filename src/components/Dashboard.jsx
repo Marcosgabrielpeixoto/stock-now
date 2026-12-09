@@ -1,4 +1,5 @@
 import { useStock } from "../context/StockContext";
+import { formatLocalDate } from "../utils/dateUtils";
 
 export default function Dashboard() {
   const { products, movements, getStatus, getExpiryStatus, getDaysUntilExpiry } = useStock();
@@ -62,7 +63,7 @@ export default function Dashboard() {
                   <span className="flex-1">{p.name}</span>
                   <span className="font-medium">
                     {isExpired
-                      ? `Vencido em ${new Date(p.expiryDate).toLocaleDateString("pt-BR")}`
+                      ? `Vencido em ${formatLocalDate(p.expiryDate)}`
                       : `Vence em ${days} dia${days === 1 ? "" : "s"}`}
                   </span>
                 </div>
