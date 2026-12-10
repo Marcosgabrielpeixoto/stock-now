@@ -23,3 +23,13 @@ export function getDaysUntilExpiry(dateString) {
 
   return (expiryUTC - todayUTC) / (1000 * 60 * 60 * 24);
 }
+
+export function getExpiryStatus(dateString) {
+  const days = getDaysUntilExpiry(dateString);
+
+  if (days === null) return null;
+  if (days < 0) return "expired";
+  if (days <= 7) return "expiring";
+
+  return "valid";
+}

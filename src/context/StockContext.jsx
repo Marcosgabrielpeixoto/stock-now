@@ -4,7 +4,12 @@ import {
   doc, setDoc, query, orderBy
 } from "firebase/firestore";
 import { db } from "../firebase";
-import { getDaysUntilExpiry as calculateDaysUntilExpiry } from "../utils/dateUtils";
+import {
+  getDaysUntilExpiry as calculateDaysUntilExpiry,
+  getExpiryStatus as calculateExpiryStatus
+} from "../utils/dateUtils";
+import { generateNextProductCode } from "../utils/productUtils";
+
 
 const StockContext = createContext(null);
 
@@ -82,7 +87,7 @@ export function StockProvider({ children }) {
     return Math.max(max, number);
   }, 0);
 
-  const nextCode = generateCode(maxCode + 1);
+  const nextCode = generateNextProductCode(products);
 
   await addDoc(collection(db, "products"), {
     ...data,
@@ -130,13 +135,7 @@ export function StockProvider({ children }) {
   }
 
   function getExpiryStatus(product) {
-  const days = calculateDaysUntilExpiry(product.expiryDate);
-
-  if (days === null) return null;
-  if (days < 0) return "expired";
-  if (days <= 7) return "expiring";
-
-  return "valid";
+  return calculateExpiryStatus(product.expiryDate);
 }
 
 
